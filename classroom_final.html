@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Classroom Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-start: #667eea;
+            --primary-end: #764ba2;
+            --secondary-start: #2c3e50;
+            --secondary-end: #34495e;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-start);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-end);
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--secondary-start), var(--secondary-end));
+            padding: 0.8rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+        }
+        .navbar-brand::before {
+            content: "📚";
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+        .navbar .nav-link {
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .navbar .nav-link:hover {
+            color: var(--white);
+        }
+        .navbar .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--info);
+            border-radius: 2px;
+        }
+        .dropdown-menu {
+            background: var(--secondary-end);
+            border: none;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease;
+        }
+        .dropdown-item {
+            color: var(--white);
+            transition: all 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background: var(--primary-start);
+            color: var(--white);
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: var(--white);
+            border-radius: 50%;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--light);
+            min-height: calc(100vh - 65px);
+            padding: 1.5rem 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            top: 65px;
+            left: 0;
+            width: 250px;
+            z-index: 999;
+            overflow-y: auto;
+        }
+        .sidebar .nav-link {
+            color: var(--dark);
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 0.5rem;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .sidebar .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary-start);
+            transform: translateX(5px);
+        }
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+        }
+        .sidebar-heading {
+            color: var(--secondary-end);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 1rem 1.5rem 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 250px;
+            margin-top: 65px;
+            padding: 2rem;
+            background: var(--light);
+            min-height: calc(100vh - 65px);
+        }
+        .page-content {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.5s ease-out;
+        }
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+        .page-subtitle {
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .card-icon {
+            font-size: 3rem;
+            opacity: 0.2;
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .dashboard-stat-card .card-body {
+            position: relative;
+            z-index: 1;
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-change {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Tables */
+        .table-responsive {
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+        }
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        .table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transform: scale(1.01);
+        }
+        .table td {
+            vertical-align: middle;
+            padding: 1rem;
+        }
+
+        /* Timetable */
+        .timetable-cell {
+            min-height: 80px;
+            padding: 0.5rem;
+            position: relative;
+        }
+        .timetable-class {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .timetable-class:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .timetable-class strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        .timetable-class small {
+            opacity: 0.9;
+        }
+
+        /* Badges */
+        .badge {
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.35rem;
+        }
+        .badge-present {
+            background: var(--success);
+            color: var(--white);
+        }
+        .badge-absent {
+            background: var(--danger);
+            color: var(--white);
+        }
+        .badge-late {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 0.5rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+        .btn-outline-primary {
+            color: var(--primary-start);
+            border: 2px solid var(--primary-start);
+        }
+        .btn-outline-primary:hover {
+            background: var(--primary-start);
+            color: var(--white);
+        }
+
+        /* Forms */
+        .form-control, .form-select {
+            border-radius: 0.5rem;
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-start);
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+            border-radius: 1rem 1rem 0 0;
+            padding: 1.5rem;
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+        .modal-footer {
+            border-top: none;
+            padding: 1rem 2rem 2rem;
+        }
+
+        /* Messages */
+        .message-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .message-item {
+            border-left: 4px solid transparent;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--light);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .message-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        .message-item.unread {
+            border-left-color: var(--primary-start);
+            background: #e7f1ff;
+            font-weight: 600;
+        }
+        .message-item.selected {
+            background: rgba(102, 126, 234, 0.1);
+            border-left-color: var(--primary-end);
+        }
+
+        /* Chat Messages */
+        .chat-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 0.5rem;
+        }
+        .chat-message {
+            background: var(--white);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            animation: slideIn 0.3s ease;
+        }
+        .chat-message.own {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            color: var(--white);
+            margin-left: auto;
+            max-width: 80%;
+        }
+        .chat-message .sender {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .chat-message .timestamp {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        /* Progress Bars */
+        .progress {
+            height: 1.5rem;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            transition: width 0.6s ease;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 0.5rem;
+            border: none;
+            padding: 1rem 1.5rem;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            main {
+                margin-left: 0;
+            }
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                transition: left 0.3s ease;
+            }
+            .sidebar.show {
+                left: 0;
+            }
+            body.sidebar-open::after {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 998;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .navbar, .sidebar, .no-print {
+                display: none !important;
+            }
+            main {
+                margin-left: 0;
+                margin-top: 0;
+            }
+            .page-content {
+                box-shadow: none;
+            }
+        }
+
+        /* Custom Utilities */
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary-start), var(--primary-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <button class="btn btn-link text-white d-lg-none me-2" id="sidebarToggle">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <a class="navbar-brand" href="#" data-page="dashboard">Classroom Management</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard"><i class="bi bi-house-door me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="timetable"><i class="bi bi-calendar-week me-1"></i> Timetable</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="attendance"><i class="bi bi-person-check me-1"></i> Attendance</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="grades"><i class="bi bi-star me-1"></i> Grades</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="assignments"><i class="bi bi-journal-text me-1"></i> Assignments</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="#" data-page="messages">
+                            <i class="bi bi-envelope fs-5"></i>
+                            <span class="notification-badge" id="messageBadge">3</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="#" id="notificationBtn">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-badge" id="notificationBadge">5</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-5 me-1"></i> <span id="currentUserDisplay">Guest</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" data-page="profile"><i class="bi bi-person me-2"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="#" data-page="settings"><i class="bi bi-gear me-2"></i> Settings</a></li>
+                            <li><hr class="dropdown-divider" style="background: rgba(255,255,255,0.2);"></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="sidebar" id="sidebar">
+                <div class="position-sticky">
+                    <ul class="nav flex-column" id="sidebarNav">
+                        <!-- Dynamic content -->
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="px-md-4">
+                <div id="mainContent"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shield-lock me-2"></i>Login to Your Account</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong>Demo Credentials:</strong><br>
+                        Username: student, cr, teacher, incharge, or hod<br>
+                        Password: password
+                    </div>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
+                        </div>
+                        <div class="alert alert-danger d-none" id="loginError"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary w-100" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // ==================== COMPREHENSIVE DUMMY DATA ====================
+        const dummyData = {
+            users: {
+                student: {
+                    id: 1,
+                    name: 'Alice Johnson',
+                    role: 'student',
+                    classId: 101,
+                    email: 'alice.johnson@example.com',
+                    phone: '+1 (555) 123-4567',
+                    rollNo: 'STU-2024-001',
+                    department: 'Computer Science',
+                    semester: 5,
+                    avatar: 'https://i.pravatar.cc/150?u=1'
+                },
+                cr: {
+                    id: 2,
+                    name: 'Bob Williams',
+                    role: 'cr',
+                    classId: 101,
+                    email: 'bob.williams@example.com',
+                    phone: '+1 (555) 234-5678',
+                    rollNo: 'STU-2024-002',
+                    department: 'Computer Science',
+                    semester: 5,
+                    avatar: 'https://i.pravatar.cc/150?u=2'
+                },
+                teacher: {
+                    id: 3,
+                    name: 'Dr. Charlie Brown',
+                    role: 'teacher',
+                    email: 'charlie.brown@example.com',
+                    phone: '+1 (555) 345-6789',
+                    department: 'Computer Science',
+                    employeeId: 'TECH-001',
+                    avatar: 'https://i.pravatar.cc/150?u=3'
+                },
+                incharge: {
+                    id: 4,
+                    name: 'Prof. Diana Martinez',
+                    role: 'incharge',
+                    classId: 101,
+                    email: 'diana.martinez@example.com',
+                    phone: '+1 (555) 456-7890',
+                    department: 'Computer Science',
+                    employeeId: 'TECH-002',
+                    avatar: 'https://i.pravatar.cc/150?u=4'
+                },
+                hod: {
+                    id: 5,
+                    name: 'Dr. Eve Anderson',
+                    role: 'hod',
+                    email: 'eve.anderson@example.com',
+                    phone: '+1 (555) 567-8901',
+                    department: 'Computer Science',
+                    employeeId: 'HOD-001',
+                    avatar: 'https://i.pravatar.cc/150?u=5'
+                }
+            },
+            classes: [
+                { id: 101, name: 'CS-5A', department: 'Computer Science', semester: 5, strength: 45 },
+                { id: 102, name: 'CS-5B', department: 'Computer Science', semester: 5, strength: 42 },
+                { id: 103, name: 'CS-3A', department: 'Computer Science', semester: 3, strength: 50 }
+            ],
+            subjects: [
+                { id: 1, name: 'Data Structures', code: 'CS501', classId: 101, teacherId: 3, credits: 4 },
+                { id: 2, name: 'Database Systems', code: 'CS502', classId: 101, teacherId: 3, credits: 4 },
+                { id: 3, name: 'Operating Systems', code: 'CS503', classId: 101, teacherId: 4, credits: 3 },
+                { id: 4, name: 'Computer Networks', code: 'CS504', classId: 101, teacherId: 3, credits: 3 },
+                { id: 5, name: 'Software Engineering', code: 'CS505', classId: 101, teacherId: 4, credits: 4 }
+            ],
+            timetable: [
+                { id: 1, classId: 101, subjectId: 1, day: 'Monday', startTime: '09:00', endTime: '10:00', room: 'A-101' },
+                { id: 2, classId: 101, subjectId: 2, day: 'Monday', startTime: '10:00', endTime: '11:00', room: 'A-102' },
+                { id: 3, classId: 101, subjectId: 3, day: 'Monday', startTime: '11:30', endTime: '12:30', room: 'A-103' },
+                { id: 4, classId: 101, subjectId: 4, day: 'Tuesday', startTime: '09:00', endTime: '10:00', room: 'A-104' },
+                { id: 5, classId: 101, subjectId: 5, day: 'Tuesday', startTime: '10:00', endTime: '11:00', room: 'A-105' },
+                { id: 6, classId: 101, subjectId: 1, day: 'Wednesday', startTime: '09:00', endTime: '10:00', room: 'A-101' },
+                { id: 7, classId: 101, subjectId: 2, day: 'Thursday', startTime: '09:00', endTime: '10:00', room: 'A-102' },
+                { id: 8, classId: 101, subjectId: 3, day: 'Friday', startTime: '09:00', endTime: '10:00', room: 'A-103' }
+            ],
+            attendance: [
+                { id: 1, studentId: 1, subjectId: 1, date: '2024-01-15', status: 'present' },
+                { id: 2, studentId: 1, subjectId: 1, date: '2024-01-16', status: 'present' },
+                { id: 3, studentId: 1, subjectId: 1, date: '2024-01-17', status: 'absent' },
+                { id: 4, studentId: 1, subjectId: 2, date: '2024-01-15', status: 'present' },
+                { id: 5, studentId: 1, subjectId: 2, date: '2024-01-16', status: 'late' },
+                { id: 6, studentId: 1, subjectId: 3, date: '2024-01-15', status: 'present' }
+            ],
+            grades: [
+                { id: 1, studentId: 1, subjectId: 1, examType: 'Mid-Term', marks: 42, totalMarks: 50, grade: 'A' },
+                { id: 2, studentId: 1, subjectId: 2, examType: 'Mid-Term', marks: 38, totalMarks: 50, grade: 'B+' },
+                { id: 3, studentId: 1, subjectId: 3, examType: 'Mid-Term', marks: 45, totalMarks: 50, grade: 'A+' },
+                { id: 4, studentId: 1, subjectId: 1, examType: 'Assignment 1', marks: 18, totalMarks: 20, grade: 'A' },
+                { id: 5, studentId: 1, subjectId: 2, examType: 'Assignment 1', marks: 16, totalMarks: 20, grade: 'B+' }
+            ],
+            assignments: [
+                {
+                    id: 1,
+                    subjectId: 1,
+                    title: 'Binary Search Tree Implementation',
+                    description: 'Implement a BST with insertion, deletion, and traversal operations.',
+                    dueDate: '2024-02-15',
+                    totalMarks: 20,
+                    status: 'pending',
+                    submittedDate: null
+                },
+                {
+                    id: 2,
+                    subjectId: 2,
+                    title: 'Database Normalization',
+                    description: 'Normalize the given database schema up to 3NF.',
+                    dueDate: '2024-02-18',
+                    totalMarks: 20,
+                    status: 'submitted',
+                    submittedDate: '2024-02-17',
+                    marks: 16
+                },
+                {
+                    id: 3,
+                    subjectId: 3,
+                    title: 'Process Scheduling Simulation',
+                    description: 'Simulate FCFS, SJF, and Round Robin algorithms.',
+                    dueDate: '2024-02-20',
+                    totalMarks: 25,
+                    status: 'graded',
+                    submittedDate: '2024-02-19',
+                    marks: 22
+                }
+            ],
+            messages: [
+                {
+                    id: 1,
+                    senderId: 3,
+                    senderName: 'Dr. Charlie Brown',
+                    recipientId: 1,
+                    subject: 'Assignment Deadline Extended',
+                    content: 'Dear students, the deadline for Assignment 1 has been extended to February 18th. Please ensure you submit your work on time.',
+                    timestamp: '2024-01-10 14:30',
+                    read: false
+                },
+                {
+                    id: 2,
+                    senderId: 2,
+                    senderName: 'Bob Williams',
+                    recipientId: 1,
+                    subject: 'Class Meeting Tomorrow',
+                    content: "Hey everyone! We're having a class meeting tomorrow at 10 AM in the common room. Please be there to discuss the upcoming project.",
+                    timestamp: '2024-01-09 16:45',
+                    read: true
+                },
+                {
+                    id: 3,
+                    senderId: 4,
+                    senderName: 'Prof. Diana Martinez',
+                    recipientId: 1,
+                    subject: 'Parent-Teacher Meeting',
+                    content: 'Parent-teacher meeting is scheduled for next Saturday. Please inform your parents.',
+                    timestamp: '2024-01-08 11:20',
+                    read: false
+                }
+            ],
+            isolatedMessages: [
+                {
+                    id: 1,
+                    senderId: 1,
+                    senderName: 'Alice Johnson',
+                    content: "Hey everyone, how's the Data Structures assignment going?",
+                    timestamp: '2024-01-10 15:00'
+                },
+                {
+                    id: 2,
+                    senderId: 2,
+                    senderName: 'Bob Williams',
+                    content: "It's going well! I'm almost done with the BST implementation.",
+                    timestamp: '2024-01-10 15:05'
+                },
+                {
+                    id: 3,
+                    senderId: 1,
+                    senderName: 'Alice Johnson',
+                    content: 'Great! Can you help me with the deletion logic?',
+                    timestamp: '2024-01-10 15:07'
+                }
+            ],
+            notifications: [
+                { id: 1, type: 'assignment', title: 'New Assignment Posted', message: 'Binary Search Tree Implementation', timestamp: '2 hours ago', read: false },
+                { id: 2, type: 'grade', title: 'Grade Published', message: 'Your grade for Mid-Term exam is available', timestamp: '1 day ago', read: false },
+                { id: 3, type: 'attendance', title: 'Attendance Alert', message: 'Your attendance is below 75%', timestamp: '2 days ago', read: true },
+                { id: 4, type: 'message', title: 'New Message', message: 'From Dr. Charlie Brown', timestamp: '3 days ago', read: false },
+                { id: 5, type: 'event', title: 'Upcoming Event', message: 'Parent-Teacher Meeting on Saturday', timestamp: '4 days ago', read: false }
+            ]
+        };
+
+        // ==================== APPLICATION STATE ====================
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let selectedMessage = null;
+
+        // ==================== DOM ELEMENTS ====================
+        const mainContent = document.getElementById('mainContent');
+        const sidebarNav = document.getElementById('sidebarNav');
+        const currentUserDisplay = document.getElementById('currentUserDisplay');
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUI();
+            } else {
+                showLogin();
+            }
+
+            setupEventListeners();
+        });
+
+        // ==================== EVENT LISTENERS ====================
+        function setupEventListeners() {
+            // Navigation links
+            document.addEventListener('click', e => {
+                const pageLink = e.target.closest('[data-page]');
+                if (pageLink) {
+                    e.preventDefault();
+                    navigateTo(pageLink.dataset.page);
+                    updateActiveNavLink(pageLink.dataset.page);
+                }
+            });
+
+            // Login button
+            document.getElementById('loginBtn').addEventListener('click', handleLogin);
+
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Toggle password visibility
+            document.getElementById('togglePassword').addEventListener('click', () => {
+                const passwordInput = document.getElementById('password');
+                const icon = document.querySelector('#togglePassword i');
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.className = 'bi bi-eye-slash';
+                } else {
+                    passwordInput.type = 'password';
+                    icon.className = 'bi bi-eye';
+                }
+            });
+
+            // Sidebar toggle (mobile)
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('show');
+                    document.body.classList.toggle('sidebar-open');
+                });
+
+                // Close sidebar when clicking outside (mobile)
+                document.addEventListener('click', e => {
+                    if (window.innerWidth <= 992 && sidebar.classList.contains('show')) {
+                        if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                            document.body.classList.remove('sidebar-open');
+                        }
+                    }
+                });
+            }
+
+            // Notification button
+            document.getElementById('notificationBtn').addEventListener('click', showNotifications);
+
+            // Dynamic form submissions
+            document.addEventListener('submit', e => {
+                if (e.target.id === 'profileForm') {
+                    e.preventDefault();
+                    handleProfileUpdate();
+                } else if (e.target.id === 'chatForm') {
+                    e.preventDefault();
+                    handleChatMessage();
+                } else if (e.target.id === 'passwordForm') {
+                    e.preventDefault();
+                    handlePasswordUpdate();
+                } else if (e.target.id === 'assignmentSubmitForm') {
+                    e.preventDefault();
+                    handleAssignmentSubmit();
+                }
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page) {
+            currentPage = page;
+            loadPageContent();
+            if (window.innerWidth <= 992) {
+                sidebar.classList.remove('show');
+                document.body.classList.remove('sidebar-open');
+            }
+        }
+
+        function updateActiveNavLink(page) {
+            document.querySelectorAll('.navbar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelectorAll(`[data-page="${page}"]`).forEach(link => {
+                link.classList.add('active');
+            });
+        }
+
+        // ==================== PAGE LOADING ====================
+        function loadPageContent() {
+            let content = '';
+            switch (currentPage) {
+                case 'dashboard': content = getDashboardContent(); break;
+                case 'profile': content = getProfileContent(); break;
+                case 'timetable': content = getTimetableContent(); break;
+                case 'attendance': content = getAttendanceContent(); break;
+                case 'grades': content = getGradesContent(); break;
+                case 'assignments': content = getAssignmentsContent(); break;
+                case 'messages': content = getMessagesContent(); break;
+                case 'isolated-zone': content = getIsolatedZoneContent(); break;
+                case 'settings': content = getSettingsContent(); break;
+                default: content = getDashboardContent();
+            }
+            mainContent.innerHTML = `<div class="page-content">${content}</div>`;
+        }
+
+        // ==================== UI UPDATE ====================
+        function updateUI() {
+            if (currentUser) {
+                currentUserDisplay.textContent = currentUser.name;
+                updateNotificationBadges();
+                loadPageContent();
+                updateSidebar();
+            } else {
+                currentUserDisplay.textContent = 'Guest';
+                mainContent.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-center" style="height: 80vh;">
+                        <div class="text-center">
+                            <i class="bi bi-lock fs-1 text-white mb-3"></i>
+                            <h1 class="text-white">Please log in to continue</h1>
+                        </div>
+                    </div>`;
+                updateSidebar();
+                showLogin();
+            }
+        }
+
+        function updateNotificationBadges() {
+            const unreadMessages = dummyData.messages.filter(m => m.recipientId === currentUser.id && !m.read).length;
+            const unreadNotifications = dummyData.notifications.filter(n => !n.read).length;
+            
+            document.getElementById('messageBadge').textContent = unreadMessages;
+            document.getElementById('notificationBadge').textContent = unreadNotifications;
+            
+            if (unreadMessages === 0) document.getElementById('messageBadge').style.display = 'none';
+            if (unreadNotifications === 0) document.getElementById('notificationBadge').style.display = 'none';
+        }
+
+        // ==================== SIDEBAR ====================
+        function updateSidebar() {
+            let sidebarContent = '';
+            if (currentUser) {
+                const navItems = [
+                    { page: 'dashboard', icon: 'speedometer2', label: 'Dashboard', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'timetable', icon: 'calendar-week', label: 'Timetable', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'attendance', icon: 'person-check', label: 'Attendance', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'grades', icon: 'star', label: 'Grades', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'assignments', icon: 'journal-text', label: 'Assignments', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'messages', icon: 'chat-dots', label: 'Messages', roles: ['student', 'cr', 'teacher', 'incharge', 'hod'] },
+                    { page: 'isolated-zone', icon: 'people', label: 'Isolated Zone', roles: ['student', 'cr'] },
+                ];
+
+                navItems.forEach(item => {
+                    if (item.roles.includes(currentUser.role)) {
+                        sidebarContent += `
+                            <li class="nav-item">
+                                <a class="nav-link ${currentPage === item.page ? 'active' : ''}" href="#" data-page="${item.page}">
+                                    <i class="bi bi-${item.icon}"></i> ${item.label}
+                                </a>
+                            </li>`;
+                    }
+                });
+
+                if (['teacher', 'incharge', 'hod'].includes(currentUser.role)) {
+                    sidebarContent += `
+                        <h6 class="sidebar-heading">Teaching Tools</h6>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-clipboard-check"></i> Grade Students</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-file-earmark-plus"></i> Create Assignment</a>
+                        </li>`;
+                }
+
+                if (['incharge', 'hod'].includes(currentUser.role)) {
+                    sidebarContent += `
+                        <h6 class="sidebar-heading">Administration</h6>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-people"></i> User Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-building"></i> Class Management</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-graph-up"></i> Analytics</a>
+                        </li>`;
+                }
+
+                sidebarContent += `
+                    <h6 class="sidebar-heading">Quick Links</h6>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="settings"><i class="bi bi-gear"></i> Settings</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-question-circle"></i> Help & Support</a>
+                    </li>`;
+            }
+            sidebarNav.innerHTML = sidebarContent;
+        }
+
+        // ==================== PAGE CONTENT GENERATORS ====================
+        
+        function getDashboardContent() {
+            if (!currentUser) return '';
+
+            let content = `
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Welcome back, ${currentUser.name}! Here's your overview for today.</p>
+                <div class="row mb-4">`;
+
+            // Stats Cards
+            if (currentUser.role === 'student' || currentUser.role === 'cr') {
+                const attendancePercentage = calculateAttendancePercentage();
+                const cgpa = calculateCGPA();
+                const pendingAssignments = dummyData.assignments.filter(a => a.status === 'pending').length;
+                
+                content += `
+                    <div class="col-md-3 mb-4">
+                        <div class="card dashboard-stat-card text-white" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <div class="card-body">
+                                <h6 class="stat-label text-white">Attendance</h6>
+                                <p class="stat-value">${attendancePercentage}%</p>
+                                <p class="stat-change"><i class="bi bi-arrow-up"></i> 2% from last month</p>
+                            </div>
+                            <i class="bi bi-person-check card-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card dashboard-stat-card text-white" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                            <div class="card-body">
+                                <h6 class="stat-label text-white">CGPA</h6>
+                                <p class="stat-value">${cgpa}</p>
+                                <p class="stat-change"><i class="bi bi-arrow-up"></i> 0.2 from last sem</p>
+                            </div>
+                            <i class="bi bi-star card-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card dashboard-stat-card text-white" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                            <div class="card-body">
+                                <h6 class="stat-label text-white">Pending Tasks</h6>
+                                <p class="stat-value">${pendingAssignments}</p>
+                                <p class="stat-change">Due this week</p>
+                            </div>
+                            <i class="bi bi-journal-text card-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card dashboard-stat-card text-white" style="background: linear-gradient(135deg, #17a2b8, #007bff);">
+                            <div class="card-body">
+                                <h6 class="stat-label text-white">Credits</h6>
+                                <p class="stat-value">18</p>
+                                <p class="stat-change">This semester</p>
+                            </div>
+                            <i class="bi bi-book card-icon"></i>
+                        </div>
+                    </div>`;
+            }
+
+            content += `</div>
+                <div class="row">
+                    <div class="col-lg-8 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-clock-history me-2"></i>Recent Activity
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div class="ms-2 me-auto">
+                                            <div class="fw-bold">Assignment Submitted</div>
+                                            Database Normalization - Submitted on time
+                                        </div>
+                                        <span class="badge bg-success rounded-pill">2 hours ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-calendar-event me-2"></i>Upcoming Events
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li class="mb-3"><strong>Feb 15</strong> - Assignment Due: BST Implementation</li>
+                                    <li class="mb-3"><strong>Feb 18</strong> - Database Assignment Due</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            return content;
+        }
+
+        function getProfileContent() {
+            if (!currentUser) return '';
+
+            return `
+                <h1 class="page-title">My Profile</h1>
+                <p class="page-subtitle">Manage your personal information and account settings</p>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <img src="${currentUser.avatar}" class="rounded-circle mb-3" alt="Profile Picture" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid var(--primary-start);">
+                                <h4>${currentUser.name}</h4>
+                                <p class="text-muted text-uppercase mb-2">${currentUser.role}</p>
+                                <span class="badge bg-primary mb-3">${currentUser.department || 'Department'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="bi bi-person me-2"></i>Personal Information
+                            </div>
+                            <div class="card-body">
+                                <form id="profileForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="fullName" class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" id="fullName" value="${currentUser.name}">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="email" class="form-label">Email Address</label>
+                                            <input type="email" class="form-control" id="email" value="${currentUser.email}">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="phone" class="form-label">Phone Number</label>
+                                            <input type="tel" class="form-control" id="phone" value="${currentUser.phone || ''}">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="department" class="form-label">Department</label>
+                                            <input type="text" class="form-control" id="department" value="${currentUser.department || ''}" readonly>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle me-2"></i>Save Changes
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-shield-lock me-2"></i>Change Password
+                            </div>
+                            <div class="card-body">
+                                <form id="passwordForm">
+                                    <div class="mb-3">
+                                        <label for="currentPassword" class="form-label">Current Password</label>
+                                        <input type="password" class="form-control" id="currentPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="newPassword" class="form-label">New Password</label>
+                                        <input type="password" class="form-control" id="newPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                        <input type="password" class="form-control" id="confirmPassword" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-key me-2"></i>Change Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function getTimetableContent() {
+            if (!currentUser) return '';
+
+            let content = `
+                <h1 class="page-title">Class Timetable</h1>
+                <p class="page-subtitle">Your weekly class schedule</p>
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-calendar-week me-2"></i>Weekly Schedule</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered text-center mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 120px;">Time</th>
+                                        <th>Monday</th>
+                                        <th>Tuesday</th>
+                                        <th>Wednesday</th>
+                                        <th>Thursday</th>
+                                        <th>Friday</th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+
+            const timeSlots = [
+                { start: '09:00', end: '10:00' },
+                { start: '10:00', end: '11:00' },
+                { start: '11:00', end: '12:00' },
+                { start: '12:00', end: '13:00' },
+                { start: '13:00', end: '14:00' },
+                { start: '14:00', end: '15:00' },
+                { start: '15:00', end: '16:00' },
+            ];
+
+            timeSlots.forEach(slot => {
+                content += `<tr>
+                    <td class="fw-bold">${slot.start}<br>-<br>${slot.end}</td>
+                    ${getTimetableCells(slot)}
+                </tr>`;
+            });
+
+            content += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+
+            return content;
+        }
+
+        function getTimetableCells(timeSlot) {
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+            return days.map(day => {
+                const matchingClass = dummyData.timetable.find(cls =>
+                    cls.day === day &&
+                    cls.startTime === timeSlot.start &&
+                    cls.endTime === timeSlot.end &&
+                    (currentUser.classId ? cls.classId === currentUser.classId : true)
+                );
+
+                if (matchingClass) {
+                    const subject = dummyData.subjects.find(s => s.id === matchingClass.subjectId);
+                    return `<td class="timetable-cell">
+                        <div class="timetable-class">
+                            <strong>${subject ? subject.name : 'N/A'}</strong><br>
+                            <small>${matchingClass.room}</small>
+                        </div>
+                    </td>`;
+                } else if (timeSlot.start === '12:00') {
+                    return `<td class="timetable-cell bg-light"><small class="text-muted">Lunch Break</small></td>`;
+                } else {
+                    return `<td class="timetable-cell"></td>`;
+                }
+            }).join('');
+        }
+
+        function getAttendanceContent() {
+            if (!currentUser) return '';
+
+            let content = `
+                <h1 class="page-title">Attendance</h1>
+                <p class="page-subtitle">Track your attendance record</p>`;
+
+            if (currentUser.role === 'student' || currentUser.role === 'cr') {
+                const attendancePercentage = calculateAttendancePercentage();
+
+                content += `
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-3">Overall Attendance</h6>
+                                    <div class="display-4 fw-bold" style="color: ${attendancePercentage >= 75 ? 'var(--success)' : 'var(--danger)'}">
+                                        ${attendancePercentage}%
+                                    </div>
+                                    <p class="mt-2 mb-0"><small class="text-muted">Minimum Required: 75%</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            return content;
+        }
+
+        function getGradesContent() {
+            if (!currentUser) return '';
+
+            if (currentUser.role === 'student' || currentUser.role === 'cr') {
+                const cgpa = calculateCGPA();
+
+                let content = `
+                    <h1 class="page-title">Academic Performance</h1>
+                    <p class="page-subtitle">View your grades and academic progress</p>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-3">Cumulative GPA</h6>
+                                    <div class="display-3 fw-bold text-gradient">${cgpa}</div>
+                                    <p class="mt-2 mb-0"><small class="text-muted">Out of 10.0</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                return content;
+            } else {
+                return `
+                    <h1 class="page-title">Grades Management</h1>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Grade management interface for teachers is in development.
+                    </div>`;
+            }
+        }
+
+        function getAssignmentsContent() {
+            if (!currentUser) return '';
+
+            let content = `
+                <h1 class="page-title">Assignments</h1>
+                <p class="page-subtitle">Manage your assignments and submissions</p>`;
+
+            if (currentUser.role === 'student' || currentUser.role === 'cr') {
+                const pending = dummyData.assignments.filter(a => a.status === 'pending').length;
+                const submitted = dummyData.assignments.filter(a => a.status === 'submitted' || a.status === 'graded').length;
+
+                content += `
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                                <div class="card-body">
+                                    <h6 class="text-white mb-2">Pending</h6>
+                                    <div class="display-4">${pending}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                                <div class="card-body">
+                                    <h6 class="text-white mb-2">Submitted</h6>
+                                    <div class="display-4">${submitted}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            return content;
+        }
+
+        function getMessagesContent() {
+            if (!currentUser) return '';
+
+            const userMessages = dummyData.messages.filter(m => m.recipientId === currentUser.id || m.senderId === currentUser.id);
+
+            return `
+                <h1 class="page-title">Messages</h1>
+                <p class="page-subtitle">Communicate with teachers and classmates</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">Messages</div>
+                            <div class="list-group list-group-flush message-list">
+                                ${userMessages.map(msg => `
+                                    <a href="#" class="list-group-item list-group-item-action message-item ${!msg.read ? 'unread' : ''}" 
+                                       onclick="selectMessage(${msg.id}); return false;">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1">${msg.senderName}</h6>
+                                        </div>
+                                        <p class="mb-1 fw-bold">${msg.subject}</p>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header"><i class="bi bi-envelope-open me-2"></i>Message Content</div>
+                            <div class="card-body" style="min-height: 500px;">
+                                ${selectedMessage ? `
+                                    <h4>${selectedMessage.subject}</h4>
+                                    <hr>
+                                    <p>${selectedMessage.content}</p>
+                                ` : `<p class="text-muted">Select a message to view</p>`}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function getIsolatedZoneContent() {
+            if (!['student', 'cr'].includes(currentUser.role)) {
+                return `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>You do not have permission to access the Isolated Zone.</div>`;
+            }
+
+            return `
+                <h1 class="page-title">Isolated Zone</h1>
+                <p class="page-subtitle">Student-only space for peer communication</p>
+                <div class="row">
+                    <div class="col-lg-8 mb-4">
+                        <div class="card">
+                            <div class="card-header"><i class="bi bi-chat-dots me-2"></i>Group Chat</div>
+                            <div class="chat-container" id="chatMessages">
+                                ${dummyData.isolatedMessages.map(msg => `
+                                    <div class="chat-message ${msg.senderId === currentUser.id ? 'own' : ''}">
+                                        <div class="sender">${msg.senderName}</div>
+                                        <div>${msg.content}</div>
+                                        <div class="timestamp">${msg.timestamp}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="card-footer">
+                                <form id="chatForm" class="d-flex">
+                                    <input type="text" class="form-control me-2" id="chatInput" placeholder="Type your message..." required>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function getSettingsContent() {
+            if (!currentUser) return '';
+
+            return `
+                <h1 class="page-title">Settings</h1>
+                <p class="page-subtitle">Manage your preferences and account settings</p>
+                <div class="card">
+                    <div class="card-header"><i class="bi bi-bell me-2"></i>Notification Preferences</div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                            <label class="form-check-label" for="emailNotif">Email Notifications</label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="assignmentNotif" checked>
+                            <label class="form-check-label" for="assignmentNotif">Assignment Reminders</label>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // ==================== HELPER FUNCTIONS ====================
+        
+        function calculateAttendancePercentage() {
+            const userAttendance = dummyData.attendance.filter(a => a.studentId === currentUser.id);
+            if (userAttendance.length === 0) return 0;
+            const present = userAttendance.filter(a => a.status === 'present').length;
+            return Math.round((present / userAttendance.length) * 100);
+        }
+
+        function calculateCGPA() {
+            const gradePoints = { 'A+': 10, 'A': 9, 'B+': 8, 'B': 7, 'C+': 6, 'C': 5 };
+            const grades = dummyData.grades.filter(g => g.studentId === currentUser.id);
+            if (grades.length === 0) return '0.0';
+            const totalPoints = grades.reduce((sum, g) => sum + (gradePoints[g.grade] || 0), 0);
+            return (totalPoints / grades.length).toFixed(1);
+        }
+
+        function selectMessage(messageId) {
+            selectedMessage = dummyData.messages.find(m => m.id === messageId);
+            if (selectedMessage) {
+                selectedMessage.read = true;
+                updateNotificationBadges();
+            }
+            loadPageContent();
+        }
+
+        function showNotifications() {
+            const notifications = dummyData.notifications;
+            alert('Notifications:\n\n' + notifications.map(n => `${n.title}: ${n.message}`).join('\n'));
+        }
+
+        function handleProfileUpdate() {
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            
+            currentUser.name = name;
+            currentUser.email = email;
+            currentUser.phone = phone;
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            alert('Profile updated successfully!');
+            updateUI();
+        }
+
+        function handlePasswordUpdate() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            if (currentPassword !== 'password') {
+                alert('Current password is incorrect!');
+                return;
+            }
+            
+            alert('Password changed successfully!');
+            document.getElementById('passwordForm').reset();
+        }
+
+        function handleChatMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+            
+            if (message) {
+                const newMessage = {
+                    id: Date.now(),
+                    senderId: currentUser.id,
+                    senderName: currentUser.name,
+                    content: message,
+                    timestamp: new Date().toLocaleString()
+                };
+                
+                dummyData.isolatedMessages.push(newMessage);
+                
+                const chatMessages = document.getElementById('chatMessages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'chat-message own';
+                messageDiv.innerHTML = `
+                    <div class="sender">${newMessage.senderName}</div>
+                    <div>${newMessage.content}</div>
+                    <div class="timestamp">${newMessage.timestamp}</div>`;
+                chatMessages.appendChild(messageDiv);
+                
+                chatInput.value = '';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        function handleAssignmentSubmit() {
+            alert('Assignment submitted successfully!');
+        }
+
+        // ==================== AUTHENTICATION ====================
+        
+        function showLogin() {
+            loginModal.show();
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('username').value.toLowerCase().trim();
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+
+            if (dummyData.users[username] && password === 'password') {
+                currentUser = dummyData.users[username];
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                loginModal.hide();
+                loginError.classList.add('d-none');
+                document.getElementById('loginForm').reset();
+                updateUI();
+            } else {
+                loginError.textContent = '❌ Invalid username or password. Please try again.';
+                loginError.classList.remove('d-none');
+            }
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                selectedMessage = null;
+                localStorage.removeItem('currentUser');
+                updateUI();
+            }
+        }
+    </script>
+</body>
+</html>
